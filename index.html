@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Domestic Heating Oil Order Form | Xpress Fuel</title>
+<meta name="description" content="Register as an Xpress Fuel customer and order domestic heating oil.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<style>
+  /* Xpress Fuel brand: violet-to-magenta from the logo, with a clean geometric sans (Plus Jakarta Sans, Google Fonts)
+     in three weights: each weight gets its own name so the rest of the styles can pick it by font-family alone. */
+  @font-face { font-family: "XF Head"; font-weight: 800; font-display: swap;
+    src: url("https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2") format("woff2"); }
+  @font-face { font-family: "XF Bold"; font-weight: 700; font-display: swap;
+    src: url("https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2") format("woff2"); }
+  @font-face { font-family: "XF Body"; font-weight: 500; font-display: swap;
+    src: url("https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2") format("woff2"); }
+
+  :root {
+    --violet: #7220d0; --deep: #4a149e; --pink: #f58cf0; --magenta: #d000cc;
+    --charcoal: #2a2238; --slate: #564d6b; --grey: #f7f4fb; --line: #e7e0f1; --white: #fff;
+    --error: #b3261e; --error-bg: #fff3f2;
+    --grad: linear-gradient(120deg, #5a19b8 0%, var(--violet) 45%, var(--magenta) 100%);
+    --head: "XF Head", "Segoe UI", Arial, sans-serif;
+    --bold: "XF Bold", "Segoe UI", Arial, sans-serif;
+    --body: "XF Body", "Segoe UI", Arial, sans-serif;
+    --radius: 20px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+  body { margin: 0; font-family: var(--body); font-size: 16px; line-height: 1.55; color: var(--slate); background: var(--grey); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--head); font-weight: 700; color: var(--charcoal); margin: 0; line-height: 1.12; }
+  a { color: var(--violet); }
+  .wrap { width: min(920px, 100% - 32px); margin-inline: auto; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Header */
+  /* The white-background header with the full-colour logo is only used when printing; on screen the logo sits in the hero. */
+  .site-head { background: var(--white); display: none; }
+  .site-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; }
+  .site-head img { height: 74px; width: auto; display: block; }
+  .head-note { font-family: var(--bold); font-size: 14px; color: var(--slate); text-align: right; }
+  .head-note strong { display: block; font-family: var(--head); color: var(--violet); font-size: 17px; letter-spacing: .02em; }
+  .brand-rule { height: 5px; background: linear-gradient(90deg, var(--violet), var(--magenta)); }
+
+  /* Preview notice (only when no submission address is set) */
+  .preview-note { background: #fff7d6; color: #5c4400; font-family: var(--bold); font-size: 14px; text-align: center; padding: 10px 16px; border-bottom: 1px solid #f0dc8a; }
+
+  /* Hero */
+  .hero { position: relative; overflow: hidden; color: var(--white); background: var(--grad); }
+  /* A soft light behind the white logo */
+  .hero::before { content: ""; position: absolute; right: -6%; top: -30%; width: 620px; height: 620px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,.16), rgba(255,255,255,0) 65%); pointer-events: none; }
+  .hero-logo { flex: none; width: 290px; margin: 0; }
+  .hero-logo img { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 24px rgba(40,6,90,.28)); }
+  .hero .wrap { position: relative; z-index: 1; display: flex; align-items: center; gap: 44px; padding: 54px 0 96px; }
+  .hero-text { flex: 1; }
+  .kicker { font-family: var(--bold); font-size: 14px; letter-spacing: .12em; text-transform: uppercase; color: var(--pink); margin: 0 0 10px; }
+  .hero h1 { color: var(--white); font-size: clamp(32px, 5.4vw, 52px); letter-spacing: -.015em; }
+  .hero p.lede { margin: 14px 0 0; max-width: 560px; font-size: 17px; color: #f1e8ff; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .hero-meta span { font-family: var(--bold); font-size: 13px; padding: 7px 14px; border-radius: 30px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); }
+
+  /* Progress */
+  .progress { position: sticky; top: 0; z-index: 20; margin-top: -44px; }
+  .progress ol { list-style: none; margin: 0; padding: 10px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+    background: var(--white); border-radius: 60px; box-shadow: 0 8px 28px rgba(114,32,208,.14); }
+  .progress a { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; padding: 8px 6px; border-radius: 40px;
+    font-family: var(--bold); font-size: 13px; color: var(--slate); white-space: nowrap; transition: background .2s, color .2s; }
+  .progress a:hover { background: #f4edff; }
+  .progress .dot { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-family: var(--head); font-size: 13px;
+    color: var(--violet); border: 2px solid var(--violet); background: var(--white); transition: background .2s, border-color .2s, color .2s; }
+  .progress li.done .dot { background: var(--magenta); border-color: var(--magenta); color: var(--white); }
+  .progress li.done .dot::before { content: "✓"; }
+  .progress li.done .dot b { display: none; }
+  .progress li.done a { color: var(--charcoal); }
+
+  /* Form */
+  main { padding: 26px 0 60px; }
+  .card { background: var(--white); border-radius: var(--radius); padding: clamp(22px, 4vw, 38px); margin-top: 22px; border: 1px solid #ece6f5; box-shadow: 0 2px 10px rgba(40,16,80,.04); }
+  .card-head { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .num { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-family: var(--head); font-size: 20px; color: var(--violet);
+    background: radial-gradient(circle, var(--white) 58%, transparent 59%), conic-gradient(var(--violet) 0 50%, var(--magenta) 50% 100%); }
+  .card h2 { font-size: clamp(22px, 3vw, 28px); letter-spacing: -.01em; }
+  .card .intro { margin: 4px 0 22px 60px; font-size: 15px; }
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px 18px; }
+  .c6 { grid-column: span 6; } .c4 { grid-column: span 4; } .c3 { grid-column: span 3; } .c2 { grid-column: span 2; }
+  .sub-title { grid-column: span 6; font-family: var(--head); color: var(--charcoal); font-size: 17px; letter-spacing: .03em; margin: 8px 0 -6px; padding-top: 16px; border-top: 1px solid var(--line); }
+
+  .field label, .field legend { display: block; font-family: var(--bold); font-size: 14px; color: var(--violet); margin: 0 0 7px; padding: 0; }
+  .req { color: var(--magenta); margin-left: 2px; }
+  .opt { font-family: var(--body); color: #7d7392; font-size: 13px; margin-left: 4px; }
+  .hint { font-size: 13px; color: #6f6585; margin: 6px 0 0; }
+  fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
+  input[type=text], input[type=email], input[type=tel], input[type=number], input[type=date], textarea, select {
+    width: 100%; font: inherit; font-size: 16px; color: var(--charcoal); background: var(--white);
+    border: 1.5px solid #d6cde6; border-radius: 12px; padding: 12px 14px; min-height: 50px; transition: border-color .15s, box-shadow .15s; }
+  textarea { min-height: 96px; resize: vertical; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--violet); box-shadow: 0 0 0 4px rgba(114,32,208,.14); }
+  .unit { position: relative; }
+  .unit input { padding-right: 70px; }
+  .unit span { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-family: var(--bold); font-size: 13px; color: #7d7392; pointer-events: none; }
+  input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { margin: 0; }
+
+  /* Choice pills */
+  .choices { display: flex; flex-wrap: wrap; gap: 10px; }
+  .choice { position: relative; }
+  .choice input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .choice span { display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 10px 18px; border-radius: 40px; cursor: pointer;
+    border: 1.5px solid #d6cde6; background: var(--white); font-family: var(--bold); font-size: 14px; color: var(--charcoal); transition: all .15s; user-select: none; }
+  .choice span::before { content: ""; flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #b3a7c9; background: var(--white); transition: all .15s; }
+  .choice:hover span { border-color: var(--violet); }
+  .choice input:checked + span { border-color: var(--violet); background: #f4edff; color: var(--violet); }
+  .choice input:checked + span::before { border-color: var(--violet); background: radial-gradient(circle, var(--violet) 0 45%, var(--white) 50%); }
+  .choice input:focus-visible + span { box-shadow: 0 0 0 4px rgba(114,32,208,.2); }
+  .choices.big .choice { flex: 1 1 200px; }
+  .choices.big .choice span { width: 100%; flex-direction: column; align-items: flex-start; gap: 2px; padding: 16px 18px 16px 50px; border-radius: 16px; position: relative; min-height: 0; }
+  .choices.big .choice span::before { position: absolute; left: 18px; top: 18px; }
+  .choices.big small { font-family: var(--body); font-size: 13px; color: #6f6585; font-weight: normal; }
+
+  /* Yes / No rows */
+  .yn { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .yn:last-of-type { border-bottom: 0; }
+  .yn legend { float: left; margin: 0; color: var(--charcoal); font-size: 15px; }
+  .yn .choices { flex: none; }
+  .yn .choice span { min-height: 40px; padding: 7px 16px; }
+
+  /* Ticks */
+  .tick { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--line); cursor: pointer; transition: border-color .15s, background .15s; }
+  .tick + .tick { margin-top: 10px; }
+  .tick input { flex: none; appearance: none; -webkit-appearance: none; width: 24px; height: 24px; margin: 1px 0 0; border-radius: 7px; border: 2px solid #b3a7c9; background: var(--white); cursor: pointer; display: grid; place-items: center; }
+  .tick input::after { content: ""; width: 11px; height: 6px; border-left: 3px solid var(--white); border-bottom: 3px solid var(--white); transform: rotate(-45deg) translate(1px,-1px); opacity: 0; }
+  .tick input:checked { background: var(--magenta); border-color: var(--magenta); }
+  .tick input:checked::after { opacity: 1; }
+  .tick input:focus-visible { box-shadow: 0 0 0 4px rgba(114,32,208,.2); }
+  .tick:has(input:checked) { border-color: var(--magenta); background: #fdf0fc; }
+  .tick span { font-size: 15px; color: var(--charcoal); }
+
+  .reveal[hidden] { display: none !important; }
+  .reveal { animation: fadeIn .25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } }
+
+  .info { display: flex; gap: 14px; align-items: flex-start; background: #f4edff; border-radius: 14px; padding: 16px 18px; font-size: 15px; color: var(--charcoal); }
+  .info::before { content: "i"; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--violet); color: var(--white); display: grid; place-items: center; font-family: var(--head); font-size: 15px; }
+
+  .sign { font-family: "Segoe Script", "Brush Script MT", "Snell Roundhand", cursive; font-size: 24px !important; color: var(--deep) !important; }
+  .stamp { font-family: var(--bold); font-size: 14px; color: var(--charcoal); background: var(--grey); border-radius: 12px; padding: 14px; min-height: 50px; display: flex; align-items: center; }
+
+  /* Errors */
+  .error-msg { display: none; color: var(--error); font-family: var(--bold); font-size: 13px; margin-top: 7px; }
+  .invalid .error-msg { display: block; }
+  .invalid input[type=text], .invalid input[type=email], .invalid input[type=tel], .invalid input[type=number], .invalid input[type=date], .invalid textarea { border-color: var(--error); background: var(--error-bg); }
+  .invalid .choice span, .invalid.tick { border-color: var(--error); }
+  .form-alert { display: none; margin-top: 22px; padding: 14px 18px; border-radius: 14px; background: var(--error-bg); border: 1.5px solid #f1c1bd; color: var(--error); font-family: var(--bold); font-size: 14px; }
+  .form-alert.show { display: block; }
+
+  /* Submit */
+  .submit-bar { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; }
+  .submit-bar p { margin: 0; font-size: 13px; max-width: 470px; }
+  .btn { appearance: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    height: 54px; min-width: 250px; padding: 0 34px; border-radius: 50px; font-family: var(--head); font-weight: 700; font-size: 16px; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--white); background: var(--violet); box-shadow: 0 8px 22px rgba(114,32,208,.3); transition: background .15s, transform .15s; text-decoration: none; }
+  .btn:hover { background: var(--deep); transform: translateY(-1px); }
+  .btn:disabled { opacity: .65; cursor: wait; transform: none; }
+  .btn.ghost { background: var(--white); color: var(--violet); border: 2px solid var(--violet); box-shadow: none; }
+  .btn .spin { width: 18px; height: 18px; border-radius: 50%; border: 3px solid rgba(255,255,255,.4); border-top-color: var(--white); animation: spin .8s linear infinite; display: none; }
+  .btn.loading .spin { display: block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Thank you */
+  .thanks { text-align: center; }
+  .thanks h2 { font-size: clamp(28px, 4vw, 38px); }
+  .thanks .ref { display: inline-block; margin: 16px 0 6px; padding: 10px 22px; border-radius: 40px; background: #f4edff; font-family: var(--head); color: var(--violet); font-size: 18px; letter-spacing: .06em; }
+  .thanks .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+  .summary { text-align: left; margin-top: 28px; border-top: 1px solid var(--line); }
+  .summary h3 { font-size: 17px; letter-spacing: .03em; margin: 20px 0 8px; color: var(--violet); }
+  .summary dl { display: grid; grid-template-columns: minmax(150px, 38%) 1fr; margin: 0; font-size: 14px; }
+  .summary dt, .summary dd { margin: 0; padding: 8px 0; border-bottom: 1px solid #f1ecf7; }
+  .summary dt { font-family: var(--bold); color: var(--slate); padding-right: 14px; }
+  .summary dd { color: var(--charcoal); white-space: pre-line; }
+
+  footer { background: var(--deep); background: linear-gradient(90deg, var(--deep), #6a12a8); color: #eadcff; font-size: 13px; }
+  footer .wrap { padding: 22px 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+  footer a { color: var(--pink); }
+
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr; }
+    .c6, .c4, .c3, .c2, .sub-title { grid-column: auto; }
+    .card .intro { margin-left: 0; }
+    .progress { margin-top: -30px; }
+    .progress ol { border-radius: 18px; }
+    .progress .label { display: none; }
+    .hero .wrap { flex-direction: column-reverse; align-items: flex-start; gap: 22px; padding: 28px 0 66px; }
+    .head-note { display: none; }
+    .hero-logo { width: 150px; }
+    .hero::before { right: -260px; top: -220px; }
+    .site-head img { height: 60px; }
+    .yn { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .btn { width: 100%; }
+  }
+
+  @media print {
+    .site-head { display: block !important; }
+    .site-head img { height: 64px; }
+    .hero, .progress, .preview-note, footer, .thanks .actions, #orderForm { display: none !important; }
+    body { background: #fff; }
+    .card { box-shadow: none; border: 0; padding: 0; }
+    .summary dt, .summary dd { padding: 5px 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <img src="assets/xpress-fuel-logo.png" alt="Xpress Fuel – Anytime Anywhere">
+    <div class="head-note"><strong>Customer registration</strong>Domestic heating oil</div>
+  </div>
+  <div class="brand-rule"></div>
+</header>
+
+<div class="preview-note" id="previewNote" hidden>Preview mode: this form is not connected yet, so answers are not sent anywhere.</div>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-text">
+      <p class="kicker">Become an Xpress Fuel customer</p>
+      <h1>Domestic heating oil order form</h1>
+      <p class="lede">Tell us about you, your tank and how to reach it, so every delivery arrives at the right place, first time.</p>
+      <div class="hero-meta"><span>About 5 minutes</span><span>5 short sections</span><span>Fields marked <b style="color:var(--pink)">*</b> are required</span></div>
+    </div>
+    <div class="hero-logo"><img src="assets/xpress-fuel-logo-white.png" alt="Xpress Fuel – Anytime Anywhere" width="900" height="763"></div>
+  </div>
+</section>
+
+<nav class="progress wrap" aria-label="Form sections">
+  <ol>
+    <li data-for="s1"><a href="#s1"><span class="dot"><b>1</b></span><span class="label">Your details</span></a></li>
+    <li data-for="s2"><a href="#s2"><span class="dot"><b>2</b></span><span class="label">Fuel</span></a></li>
+    <li data-for="s3"><a href="#s3"><span class="dot"><b>3</b></span><span class="label">Tank access</span></a></li>
+    <li data-for="s4"><a href="#s4"><span class="dot"><b>4</b></span><span class="label">Payment</span></a></li>
+    <li data-for="s5"><a href="#s5"><span class="dot"><b>5</b></span><span class="label">Confirm</span></a></li>
+  </ol>
+</nav>
+
+<main class="wrap">
+<form id="orderForm" novalidate>
+  <!-- Spam trap: hidden from people, so only bots fill it in (the server then ignores the order). -->
+  <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+  <!-- 1. Customer details -->
+  <section class="card" id="s1" aria-labelledby="s1h">
+    <div class="card-head"><span class="num">1</span><h2 id="s1h">Your details</h2></div>
+    <p class="intro">Who we're delivering to and how to get in touch.</p>
+    <div class="grid">
+
+      <div class="field c6">
+        <label for="full_name">Full name<span class="req">*</span></label>
+        <input type="text" id="full_name" name="full_name" autocomplete="name" required>
+        <p class="error-msg">Please enter your full name.</p>
+      </div>
+      <div class="field c3">
+        <label for="telephone">Telephone<span class="req">*</span></label>
+        <input type="tel" id="telephone" name="telephone" autocomplete="tel" required data-type="phone">
+        <p class="error-msg">Please enter a valid phone number.</p>
+      </div>
+      <div class="field c3">
+        <label for="alt_telephone">Alternative number<span class="opt">(optional)</span></label>
+        <input type="tel" id="alt_telephone" name="alt_telephone" autocomplete="tel" data-type="phone">
+        <p class="error-msg">Please enter a valid phone number.</p>
+      </div>
+      <div class="field c6">
+        <label for="email">Email<span class="req">*</span></label>
+        <input type="email" id="email" name="email" autocomplete="email" required>
+        <p class="error-msg">Please enter a valid email address.</p>
+      </div>
+
+      <h3 class="sub-title">Delivery address</h3>
+      <div class="field c6">
+        <label for="del_line1">Address line 1<span class="req">*</span></label>
+        <input type="text" id="del_line1" name="del_line1" autocomplete="shipping address-line1" required>
+        <p class="error-msg">Please enter the first line of the delivery address.</p>
+      </div>
+      <div class="field c6">
+        <label for="del_line2">Address line 2<span class="opt">(optional)</span></label>
+        <input type="text" id="del_line2" name="del_line2" autocomplete="shipping address-line2">
+      </div>
+      <div class="field c2">
+        <label for="del_town">Town / city<span class="req">*</span></label>
+        <input type="text" id="del_town" name="del_town" autocomplete="shipping address-level2" required>
+        <p class="error-msg">Please enter the town.</p>
+      </div>
+      <div class="field c2">
+        <label for="del_county">County<span class="opt">(optional)</span></label>
+        <input type="text" id="del_county" name="del_county" autocomplete="shipping address-level1">
+      </div>
+      <div class="field c2">
+        <label for="del_postcode">Postcode<span class="req">*</span></label>
+        <input type="text" id="del_postcode" name="del_postcode" autocomplete="shipping postal-code" required data-type="postcode" style="text-transform:uppercase">
+        <p class="error-msg">Please enter a valid UK postcode.</p>
+      </div>
+
+      <label class="tick c6" style="margin-top:4px">
+        <input type="checkbox" id="billing_different" name="billing_different" value="Yes">
+        <span>My billing address is different from the delivery address</span>
+      </label>
+      <div class="field c6 reveal" id="billingBox" hidden>
+        <label for="billing_address">Billing address, including postcode<span class="req">*</span></label>
+        <textarea id="billing_address" name="billing_address" autocomplete="billing street-address" rows="3"></textarea>
+        <p class="error-msg">Please enter your billing address.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Fuel and delivery -->
+  <section class="card" id="s2" aria-labelledby="s2h">
+    <div class="card-head"><span class="num">2</span><h2 id="s2h">Fuel and delivery</h2></div>
+    <p class="intro">What you'd like and when you need it.</p>
+    <div class="grid">
+      <fieldset class="field c6" data-required>
+        <legend>Product<span class="req">*</span></legend>
+        <div class="choices big">
+          <label class="choice"><input type="radio" name="product" value="Standard kerosene"><span>Standard kerosene<small>28-second heating oil for domestic boilers</small></span></label>
+          <label class="choice"><input type="radio" name="product" value="Premium kerosene"><span>Premium kerosene<small>Kerosene with added fuel treatment</small></span></label>
+        </div>
+        <p class="error-msg">Please choose a product.</p>
+      </fieldset>
+
+      <div class="field c3">
+        <label for="quantity_litres">Quantity<span class="req">*</span></label>
+        <div class="unit"><input type="number" id="quantity_litres" name="quantity_litres" min="1" step="1" inputmode="numeric" required><span>litres</span></div>
+        <p class="error-msg">Please enter how many litres you need.</p>
+      </div>
+
+      <div class="field c3">
+        <label for="tank_capacity">Tank capacity<span class="opt">(if known)</span></label>
+        <div class="unit"><input type="number" id="tank_capacity" name="tank_capacity" min="1" step="1" inputmode="numeric"><span>litres</span></div>
+        <p class="hint">Usually shown on a label on the side of the tank.</p>
+        <p class="error-msg">Please enter a number of litres.</p>
+      </div>
+      <fieldset class="field c6" data-required>
+        <legend>How full is the tank now?<span class="req">*</span></legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="current_level" value="Empty"><span>Empty</span></label>
+          <label class="choice"><input type="radio" name="current_level" value="Low"><span>Low</span></label>
+          <label class="choice"><input type="radio" name="current_level" value="¼"><span>¼</span></label>
+          <label class="choice"><input type="radio" name="current_level" value="½"><span>½</span></label>
+          <label class="choice"><input type="radio" name="current_level" value="¾"><span>¾</span></label>
+        </div>
+        <p class="error-msg">Please choose the current level.</p>
+      </fieldset>
+
+      <div class="field c3">
+        <label for="delivery_date">Required delivery date<span class="req">*</span></label>
+        <input type="date" id="delivery_date" name="delivery_date" required>
+        <p class="error-msg">Please choose a date from today onwards.</p>
+      </div>
+      <fieldset class="field c6" data-required>
+        <legend>Delivery priority<span class="req">*</span></legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="priority" value="Standard"><span>Standard</span></label>
+          <label class="choice"><input type="radio" name="priority" value="Urgent"><span>Urgent</span></label>
+          <label class="choice"><input type="radio" name="priority" value="Emergency"><span>Emergency</span></label>
+        </div>
+        <p class="error-msg">Please choose a priority.</p>
+      </fieldset>
+    </div>
+  </section>
+
+  <!-- 3. Tank access -->
+  <section class="card" id="s3" aria-labelledby="s3h">
+    <div class="card-head"><span class="num">3</span><h2 id="s3h">Tank access and delivery instructions</h2></div>
+    <p class="intro">Help our driver find your tank and reach it safely.</p>
+    <div class="grid">
+      <div class="field c6">
+        <label for="tank_location">Where is your tank?<span class="req">*</span></label>
+        <textarea id="tank_location" name="tank_location" rows="2" placeholder="e.g. Rear garden, behind the garage on the left-hand side" required></textarea>
+        <p class="error-msg">Please tell us where the tank is.</p>
+      </div>
+      <fieldset class="field c4" data-required>
+        <legend>Tanker size needed<span class="req">*</span></legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="tanker" value="Standard"><span>Standard</span></label>
+          <label class="choice"><input type="radio" name="tanker" value="Small"><span>Small</span></label>
+          <label class="choice"><input type="radio" name="tanker" value="Unsure"><span>Not sure</span></label>
+        </div>
+        <p class="hint">Choose small for narrow lanes, low bridges or tight turning.</p>
+        <p class="error-msg">Please choose one.</p>
+      </fieldset>
+      <div class="field c2">
+        <label for="hose_length">Hose length needed<span class="opt">(approx.)</span></label>
+        <div class="unit"><input type="number" id="hose_length" name="hose_length" min="1" step="1" inputmode="numeric"><span>metres</span></div>
+        <p class="hint">From where the tanker parks to the tank.</p>
+        <p class="error-msg">Please enter a number of metres.</p>
+      </div>
+
+      <div class="c6" style="margin-top:4px">
+        <fieldset class="field yn" data-required>
+          <legend>Is vehicle access restricted?<span class="req">*</span></legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="restricted_access" value="Yes"><span>Yes</span></label>
+            <label class="choice"><input type="radio" name="restricted_access" value="No"><span>No</span></label>
+          </div>
+          <p class="error-msg">Please answer yes or no.</p>
+        </fieldset>
+        <fieldset class="field yn" data-required>
+          <legend>Are there locked gates or access codes?<span class="req">*</span></legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="locked_gates" value="Yes"><span>Yes</span></label>
+            <label class="choice"><input type="radio" name="locked_gates" value="No"><span>No</span></label>
+          </div>
+          <p class="error-msg">Please answer yes or no.</p>
+        </fieldset>
+        <div class="field reveal" id="gateBox" hidden style="padding:4px 0 14px">
+          <label for="gate_details">How should the driver get through?<span class="req">*</span></label>
+          <input type="text" id="gate_details" name="gate_details" placeholder="e.g. Gate code, or where the key is kept">
+          <p class="error-msg">Please tell us how the driver can get in.</p>
+        </div>
+        <fieldset class="field yn" data-required>
+          <legend>Should we call before delivery?<span class="req">*</span></legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="call_before" value="Yes"><span>Yes</span></label>
+            <label class="choice"><input type="radio" name="call_before" value="No"><span>No</span></label>
+          </div>
+          <p class="error-msg">Please answer yes or no.</p>
+        </fieldset>
+        <fieldset class="field yn" data-required>
+          <legend>Do you need to be present for delivery?<span class="req">*</span></legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="must_be_present" value="Yes"><span>Yes</span></label>
+            <label class="choice"><input type="radio" name="must_be_present" value="No"><span>No</span></label>
+          </div>
+          <p class="error-msg">Please answer yes or no.</p>
+        </fieldset>
+      </div>
+
+      <div class="field c6">
+        <label for="instructions">Anything else our driver should know?<span class="opt">(optional)</span></label>
+        <textarea id="instructions" name="instructions" rows="3" placeholder="e.g. Dog in the garden, park on the drive, fill point is under a cover"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Payment -->
+  <section class="card" id="s4" aria-labelledby="s4h">
+    <div class="card-head"><span class="num">4</span><h2 id="s4h">Pricing and payment</h2></div>
+    <p class="intro">How you'd prefer to pay.</p>
+    <div class="grid">
+      <fieldset class="field c6" data-required>
+        <legend>Preferred payment method<span class="req">*</span></legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="payment_method" value="Card"><span>Card</span></label>
+          <label class="choice"><input type="radio" name="payment_method" value="BACS"><span>BACS bank transfer</span></label>
+        </div>
+        <p class="error-msg">Please choose a payment method.</p>
+      </fieldset>
+      <div class="info c6">We'll confirm your price per litre, delivery charge, VAT and total with you before your order goes out. Please don't enter card or bank details on this form.</div>
+    </div>
+  </section>
+
+  <!-- 5. Declaration -->
+  <section class="card" id="s5" aria-labelledby="s5h">
+    <div class="card-head"><span class="num">5</span><h2 id="s5h">Declaration and acceptance</h2></div>
+    <p class="intro">Please read and tick each statement, then sign by typing your name.</p>
+
+    <div data-required-group>
+      <label class="tick field"><input type="checkbox" name="decl_domestic" value="Confirmed"><span>I confirm that the fuel is being purchased for domestic heating use.</span></label>
+      <label class="tick field"><input type="checkbox" name="decl_delivery" value="Confirmed"><span>I confirm that the delivery information provided is correct and that the tank has sufficient capacity to safely receive the requested quantity.</span></label>
+      <label class="tick field"><input type="checkbox" name="decl_terms" value="Confirmed"><span>I confirm that I have been provided with, have read and agree to the <a id="termsLink" href="#" target="_blank" rel="noopener">Xpress Fuel Terms and Conditions of Sale</a> applicable to this order.</span></label>
+      <label class="tick field"><input type="checkbox" name="decl_price" value="Confirmed"><span>I confirm that I agree to the order details and total price.</span></label>
+      <p class="error-msg" id="declError" style="margin-top:10px">Please tick all four statements to continue.</p>
+    </div>
+
+    <div class="grid" style="margin-top:22px">
+      <div class="field c4">
+        <label for="signature">Signature: type your full name<span class="req">*</span></label>
+        <input type="text" id="signature" name="signature" class="sign" autocomplete="name" required>
+        <p class="error-msg">Please type your name to sign.</p>
+      </div>
+      <div class="field c2">
+        <label>Date</label>
+        <div class="stamp" id="todayStamp"></div>
+      </div>
+    </div>
+
+    <div class="form-alert" id="formAlert" role="alert"></div>
+
+    <div class="submit-bar">
+      <p>By submitting, you accept this order online. We'll record the date and time of your acceptance with your order reference.</p>
+      <button type="submit" class="btn" id="submitBtn"><span class="spin" aria-hidden="true"></span><span class="txt">Submit my order</span></button>
+    </div>
+  </section>
+</form>
+
+<section class="card thanks" id="thanks" hidden tabindex="-1">
+  <h2>Thank you, <span id="thanksName"></span>!</h2>
+  <p>We've received your details. A member of the Xpress Fuel team will be in touch to confirm your price and delivery.</p>
+  <div class="ref" id="thanksRef"></div>
+  <p style="font-size:13px;margin:0">Please keep this reference handy if you contact us.</p>
+  <div class="actions">
+    <button type="button" class="btn ghost" onclick="window.print()">Print or save a copy</button>
+  </div>
+  <div class="summary" id="summary"></div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year"></span> Xpress Fuel. Anytime Anywhere.</span>
+    <a href="https://www.xpressfuel.co.uk" target="_blank" rel="noopener">xpressfuel.co.uk</a>
+  </div>
+</footer>
+
+<script>
+/* ---------------------------------------------------------------
+   SETTINGS
+   endpoint  – where the answers are posted. The server there
+               (serve.ps1 + server/xpress-order-mail.ps1) checks them and
+               emails a branded copy with a PDF attached, from
+               the address set in server/mail-settings.json. See server/README.md.
+   termsUrl  – link to the Terms and Conditions of Sale.
+   termsVersion – version label recorded with each acceptance.
+   --------------------------------------------------------------- */
+const SETTINGS = {
+  endpoint: "/api/xpress-order",
+  termsUrl: "https://www.ukayenergy.co.uk/terms-and-conditions",
+  termsVersion: ""
+};
+
+(function () {
+  const form = document.getElementById('orderForm');
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const pad = n => String(n).padStart(2, '0');
+  const now = new Date();
+  const ukDate = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  $('#year').textContent = now.getFullYear();
+  $('#todayStamp').textContent = ukDate(now);
+  const isoToday = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  $('#delivery_date').min = isoToday;
+  if (!SETTINGS.endpoint) $('#previewNote').hidden = false;
+  const terms = $('#termsLink');
+  if (SETTINGS.termsUrl) terms.href = SETTINGS.termsUrl;
+  else terms.removeAttribute('href');
+
+  /* Conditional fields */
+  const toggle = (box, show) => {
+    box.hidden = !show;
+    $$('input, textarea', box).forEach(el => { el.required = show; if (!show) clearError(el); });
+  };
+  const radioVal = name => (form.querySelector(`input[name="${name}"]:checked`) || {}).value || '';
+  form.addEventListener('change', e => {
+    const n = e.target.name;
+    if (n === 'billing_different') toggle($('#billingBox'), e.target.checked);
+    if (n === 'locked_gates') toggle($('#gateBox'), radioVal('locked_gates') === 'Yes');
+    if (n === 'full_name' && !$('#signature').value) {/* leave signature for the customer to type */}
+    const f = e.target.closest('.field, [data-required-group]');
+    if (f && f.classList.contains('invalid')) validateField(e.target);
+    updateProgress();
+  });
+  form.addEventListener('input', e => {
+    const f = e.target.closest('.field');
+    if (f && f.classList.contains('invalid')) validateField(e.target);
+    updateProgress();
+  });
+  form.addEventListener('focusout', e => {
+    if (e.target.matches('input[type=text], input[type=email], input[type=tel], input[type=number], input[type=date], textarea') && e.target.value) validateField(e.target);
+  });
+
+  /* Validation */
+  const checks = {
+    phone: v => (v.replace(/\D/g, '').length >= 10 && /^[+\d\s()-]+$/.test(v)),
+    postcode: v => /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i.test(v.trim()),
+  };
+  function elValid(el) {
+    if (el.type === 'radio') return !!form.querySelector(`input[name="${el.name}"]:checked`);
+    if (el.type === 'checkbox') return el.checked;
+    const v = el.value.trim();
+    if (!v) return !el.required;
+    if (el.type === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+    if (el.type === 'number') return Number(v) > 0;
+    if (el.type === 'date') return v >= isoToday;
+    if (el.dataset.type && checks[el.dataset.type]) return checks[el.dataset.type](v);
+    return true;
+  }
+  function setState(holder, ok) { holder.classList.toggle('invalid', !ok); }
+  function clearError(el) { const h = el.closest('.field'); if (h) h.classList.remove('invalid'); }
+  function validateField(el) {
+    if (el.closest('[data-required-group]')) return validateDecl();
+    const holder = el.closest('.field');
+    if (!holder || holder.closest('[hidden]')) return true;
+    const ok = elValid(el);
+    setState(holder, ok);
+    return ok;
+  }
+  function validateDecl() {
+    const boxes = $$('[data-required-group] input[type=checkbox]');
+    boxes.forEach(b => b.closest('.tick').classList.toggle('invalid', !b.checked && form.dataset.tried === '1'));
+    const ok = boxes.every(b => b.checked);
+    $('[data-required-group]').classList.toggle('invalid', !ok && form.dataset.tried === '1');
+    $('#declError').style.display = (!ok && form.dataset.tried === '1') ? 'block' : '';
+    return ok;
+  }
+  function sectionValid(section, mark) {
+    let ok = true;
+    $$('fieldset[data-required]', section).forEach(fs => {
+      if (fs.closest('[hidden]')) return;
+      const r = $('input[type=radio]', fs);
+      const good = elValid(r);
+      if (mark) setState(fs, good);
+      ok = ok && good;
+    });
+    $$('input:not([type=radio]):not([type=checkbox]), textarea', section).forEach(el => {
+      if (el.closest('[hidden]')) return;
+      const good = elValid(el);
+      if (mark) setState(el.closest('.field'), good);
+      ok = ok && good;
+    });
+    if ($('[data-required-group]', section)) ok = (mark ? validateDecl() : $$('[data-required-group] input', section).every(b => b.checked)) && ok;
+    return ok;
+  }
+  function updateProgress() {
+    $$('.progress li').forEach(li => li.classList.toggle('done', sectionValid(document.getElementById(li.dataset.for), false)));
+  }
+
+  /* Submit */
+  const labelFor = {
+    full_name: 'Full name', telephone: 'Telephone', alt_telephone: 'Alternative number', email: 'Email',
+    delivery_address: 'Delivery address', billing_address: 'Billing address',
+    product: 'Product', quantity_litres: 'Quantity (litres)', tank_capacity: 'Tank capacity (litres)',
+    current_level: 'Current tank level', delivery_date: 'Required delivery date', priority: 'Delivery priority',
+    tank_location: 'Tank location', tanker: 'Tanker size', hose_length: 'Hose length (metres)', restricted_access: 'Restricted vehicle access',
+    locked_gates: 'Locked gates / access codes', gate_details: 'Gate / access details', call_before: 'Call before delivery',
+    must_be_present: 'Customer must be present', instructions: 'Additional instructions', payment_method: 'Preferred payment method',
+    decl_domestic: 'Declaration: domestic heating use', decl_delivery: 'Declaration: delivery info correct / tank capacity',
+    decl_terms: 'Declaration: agrees to Terms and Conditions', decl_price: 'Declaration: agrees order details and price',
+    signature: 'Signature (typed name)'
+  };
+  const groups = [
+    ['1. Customer details', ['full_name', 'telephone', 'alt_telephone', 'email', 'delivery_address', 'billing_address']],
+    ['2. Fuel and delivery', ['product', 'quantity_litres', 'tank_capacity', 'current_level', 'delivery_date', 'priority']],
+    ['3. Tank access and instructions', ['tank_location', 'tanker', 'hose_length', 'restricted_access', 'locked_gates', 'gate_details', 'call_before', 'must_be_present', 'instructions']],
+    ['4. Payment', ['payment_method']],
+    ['5. Declaration and acceptance', ['decl_domestic', 'decl_delivery', 'decl_terms', 'decl_price', 'signature', 'acceptance_method', 'accepted_at', 'terms_version']]
+  ];
+  labelFor.acceptance_method = 'Acceptance method'; labelFor.accepted_at = 'Accepted (date / time)'; labelFor.terms_version = 'Terms and Conditions link / version';
+
+  function collect(ref, stamp) {
+    const fd = new FormData(form), d = {};
+    for (const [k, v] of fd.entries()) if (String(v).trim()) d[k] = String(v).trim();
+    d.del_postcode = (d.del_postcode || '').toUpperCase().replace(/\s+/g, ' ');
+    d.delivery_address = [d.del_line1, d.del_line2, d.del_town, d.del_county, d.del_postcode].filter(Boolean).join('\n');
+    if (!d.billing_different) d.billing_address = 'Same as delivery address';
+    if (d.locked_gates !== 'Yes') delete d.gate_details;
+    if (d.delivery_date) d.delivery_date = ukDate(new Date(d.delivery_date + 'T12:00:00'));
+    d.acceptance_method = 'Online acceptance';
+    d.accepted_at = ukTime(stamp);
+    d.terms_version = [SETTINGS.termsVersion, SETTINGS.termsUrl].filter(Boolean).join(' – ') || 'Not set';
+    const out = { 'Form': FORM_NAME, 'Submitted': ukTime(stamp), 'Order reference': ref };
+    groups.forEach(([, keys]) => keys.forEach(k => { if (d[k]) out[labelFor[k]] = d[k]; }));
+    return { flat: out, data: d };
+  }
+  const FORM_NAME = 'Xpress Fuel Customer Order Form';
+  // Date and time in UK time, whatever the customer's own clock is set to.
+  function ukTime(d) {
+    return d.toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' (UK time)';
+  }
+  function makeRef(d) {
+    const rnd = Math.random().toString(36).slice(2, 6).toUpperCase();
+    return `XF-${String(d.getFullYear()).slice(2)}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${rnd}`;
+  }
+  function renderSummary(ref, submitted, data) {
+    const s = $('#summary'); s.innerHTML = '';
+    const head = document.createElement('dl');
+    [['Order reference', ref], ['Submitted', submitted]].forEach(([k, v]) => head.append(Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: v })));
+    s.append(head);
+    groups.forEach(([title, keys]) => {
+      const dl = document.createElement('dl');
+      keys.forEach(k => { if (!data[k]) return; dl.append(Object.assign(document.createElement('dt'), { textContent: labelFor[k].replace('Declaration: ', '') }), Object.assign(document.createElement('dd'), { textContent: data[k] })); });
+      if (dl.children.length) s.append(Object.assign(document.createElement('h3'), { textContent: title }), dl);
+    });
+  }
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    form.dataset.tried = '1';
+    const alert = $('#formAlert'); alert.classList.remove('show');
+    let firstBad = null;
+    $$('.card', form).forEach(sec => { if (!sectionValid(sec, true) && !firstBad) firstBad = $('.invalid', sec); });
+    updateProgress();
+    if (firstBad) {
+      alert.textContent = 'Some answers need checking. They are highlighted in red above.';
+      alert.classList.add('show');
+      firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const f = $('input:not([type=radio]), textarea', firstBad) || $('input', firstBad);
+      if (f) setTimeout(() => f.focus({ preventScroll: true }), 350);
+      return;
+    }
+
+    const stamp = new Date();
+    let ref = makeRef(stamp), submitted = ukTime(stamp);
+    const { data } = collect(ref, stamp);
+    const btn = $('#submitBtn'); btn.disabled = true; btn.classList.add('loading'); $('.txt', btn).textContent = 'Sending…';
+    try {
+      if (SETTINGS.endpoint) {
+        // The raw answers go to the server, which checks them again, builds the email and the PDF copy, and sends it.
+        const answers = Object.fromEntries(new FormData(form).entries());
+        const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 60000);
+        const res = await fetch(SETTINGS.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(answers), signal: ctrl.signal }).finally(() => clearTimeout(timer));
+        const reply = await res.json().catch(() => ({}));
+        if (!res.ok || !reply.ok) throw new Error((reply.problems || []).join(' ') || reply.error || 'HTTP ' + res.status);
+        if (reply.reference) ref = reply.reference;
+        if (reply.submitted) submitted = reply.submitted;
+      } else {
+        console.info('Preview mode – this would be sent:', data);
+        await new Promise(r => setTimeout(r, 600));
+      }
+      $('#thanksName').textContent = data.full_name.split(' ')[0];
+      $('#thanksRef').textContent = ref;
+      renderSummary(ref, submitted, data);
+      form.hidden = true; $('.progress').hidden = true;
+      const t = $('#thanks'); t.hidden = false; t.focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      console.error('Order form not sent:', err);
+      alert.textContent = "Sorry, we couldn't send your form just now. Please check your connection and try again.";
+      alert.classList.add('show');
+      btn.disabled = false; btn.classList.remove('loading'); $('.txt', btn).textContent = 'Submit my order';
+    }
+  });
+
+  updateProgress();
+})();
+</script>
+</body>
+</html>
