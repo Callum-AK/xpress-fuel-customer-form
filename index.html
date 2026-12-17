@@ -145,7 +145,21 @@
   .info { display: flex; gap: 14px; align-items: flex-start; background: #f4edff; border-radius: 14px; padding: 16px 18px; font-size: 15px; color: var(--charcoal); }
   .info::before { content: "i"; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--violet); color: var(--white); display: grid; place-items: center; font-family: var(--head); font-size: 15px; }
 
-  .sign { font-family: "Segoe Script", "Brush Script MT", "Snell Roundhand", cursive; font-size: 24px !important; color: var(--deep) !important; }
+  /* Signature pad */
+  .sig-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 7px; }
+  .sig-head label { margin: 0; }
+  .sig-clear { appearance: none; cursor: pointer; border: 1.5px solid var(--violet); background: var(--white); color: var(--violet); font-family: var(--bold); font-size: 13px;
+    border-radius: 30px; padding: 5px 16px; transition: background .15s; }
+  .sig-clear:hover { background: #f4edff; }
+  .sig-clear:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(114,32,208,.2); }
+  .sig-pad { position: relative; height: 170px; border: 1.5px dashed #c9bde0; border-radius: 14px; background: var(--white); touch-action: none; transition: border-color .15s, background .15s; }
+  .sig-pad:hover { border-color: var(--violet); }
+  .sig-pad canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 14px; cursor: crosshair; touch-action: none; }
+  .sig-line { position: absolute; left: 24px; right: 24px; bottom: 40px; border-bottom: 1.5px solid #e3dbef; pointer-events: none; }
+  .sig-hint { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 18px 30px; text-align: center; font-size: 14px; color: #a598bd; pointer-events: none; }
+  .sig-pad.signed .sig-hint { display: none; }
+  .invalid .sig-pad { border-color: var(--error); border-style: solid; background: var(--error-bg); }
+  .summary dd img.sig-img { display: block; max-width: 240px; height: auto; }
   .stamp { font-family: var(--bold); font-size: 14px; color: var(--charcoal); background: var(--grey); border-radius: 12px; padding: 14px; min-height: 50px; display: flex; align-items: center; }
 
   /* Errors */
@@ -463,7 +477,7 @@
   <!-- 5. Declaration -->
   <section class="card" id="s5" aria-labelledby="s5h">
     <div class="card-head"><span class="num">5</span><h2 id="s5h">Declaration and acceptance</h2></div>
-    <p class="intro">Please read and tick each statement, then sign by typing your name.</p>
+    <p class="intro">Please read and tick each statement, then sign in the box below.</p>
 
     <div data-required-group>
       <label class="tick field"><input type="checkbox" name="decl_domestic" value="Confirmed"><span>I confirm that the fuel is being purchased for domestic heating use.</span></label>
@@ -474,10 +488,19 @@
     </div>
 
     <div class="grid" style="margin-top:22px">
-      <div class="field c4">
-        <label for="signature">Signature: type your full name<span class="req">*</span></label>
-        <input type="text" id="signature" name="signature" class="sign" autocomplete="name" required>
-        <p class="error-msg">Please type your name to sign.</p>
+      <div class="field c4 sig-field">
+        <div class="sig-head">
+          <label id="sigLabel">Signature: sign in the box<span class="req">*</span></label>
+          <button type="button" class="sig-clear" id="sigClear">Clear</button>
+        </div>
+        <div class="sig-pad" id="sigBox">
+          <canvas id="sigPad" role="img" aria-labelledby="sigLabel"></canvas>
+          <span class="sig-line" aria-hidden="true"></span>
+          <span class="sig-hint" aria-hidden="true">Sign here with your mouse, or your finger on a phone or tablet</span>
+        </div>
+        <!-- The drawn signature is kept here as a PNG image (data URL) and sent with the form. -->
+        <input type="hidden" id="signature" name="signature" required>
+        <p class="error-msg">Please sign in the box.</p>
       </div>
       <div class="field c2">
         <label>Date</label>
@@ -626,6 +649,65 @@ const SETTINGS = {
     $$('.progress li').forEach(li => li.classList.toggle('done', sectionValid(document.getElementById(li.dataset.for), false)));
   }
 
+  /* Signature pad: sign with a mouse, a finger or a pen. Strokes are kept in CSS pixels so they can be
+     redrawn sharply after a resize; the finished signature is saved as a PNG in the hidden "signature" field. */
+  const sigPad = $('#sigPad'), sigBox = $('#sigBox'), sigInput = $('#signature'), ctx = sigPad.getContext('2d');
+  let strokes = [], current = null, padW = 0;
+  function drawStroke(c, s) {
+    c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = '#1d1140'; c.lineWidth = 2.6;
+    c.beginPath(); c.moveTo(s[0].x, s[0].y);
+    if (s.length === 1) c.lineTo(s[0].x + 0.1, s[0].y + 0.1);           // a single tap leaves a dot
+    for (let i = 1; i < s.length - 1; i++) c.quadraticCurveTo(s[i].x, s[i].y, (s[i].x + s[i + 1].x) / 2, (s[i].y + s[i + 1].y) / 2);
+    if (s.length > 1) c.lineTo(s[s.length - 1].x, s[s.length - 1].y);
+    c.stroke();
+  }
+  function redraw() { ctx.clearRect(0, 0, sigPad.width, sigPad.height); strokes.forEach(s => drawStroke(ctx, s)); }
+  function sizePad() {
+    const r = sigPad.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    if (!r.width) return;
+    if (padW && padW !== r.width) { const k = r.width / padW; strokes.forEach(s => s.forEach(p => { p.x *= k; })); }
+    padW = r.width;
+    sigPad.width = Math.round(r.width * dpr); sigPad.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    redraw();
+  }
+  const point = e => { const r = sigPad.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  sigPad.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    e.preventDefault(); sigPad.setPointerCapture(e.pointerId);
+    current = [point(e)]; strokes.push(current); sigBox.classList.add('signed'); redraw();
+  });
+  sigPad.addEventListener('pointermove', e => {
+    if (!current) return;
+    e.preventDefault();
+    (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).forEach(ev => current.push(point(ev)));
+    redraw();
+  });
+  const endStroke = () => { if (current) { current = null; saveSignature(); } };
+  sigPad.addEventListener('pointerup', endStroke);
+  sigPad.addEventListener('pointercancel', endStroke);
+  function inkLength() {
+    let n = 0;
+    strokes.forEach(s => { for (let i = 1; i < s.length; i++) n += Math.hypot(s[i].x - s[i - 1].x, s[i].y - s[i - 1].y); });
+    return n;
+  }
+  function saveSignature() {
+    let v = '';
+    if (inkLength() >= 25) {                                             // ignore a stray tap or tiny mark
+      const k = 1.5, out = document.createElement('canvas'), c = out.getContext('2d');
+      out.width = Math.round(padW * k); out.height = Math.round(sigPad.getBoundingClientRect().height * k);
+      c.scale(k, k); strokes.forEach(s => drawStroke(c, s));
+      v = out.toDataURL('image/png');
+    }
+    sigInput.value = v;
+    sigInput.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  $('#sigClear').addEventListener('click', () => {
+    strokes = []; current = null; sigBox.classList.remove('signed'); redraw(); saveSignature();
+  });
+  window.addEventListener('resize', () => { if (sigPad.getBoundingClientRect().width !== padW) sizePad(); });
+  sizePad();
+
   /* Submit */
   const labelFor = {
     full_name: 'Full name', telephone: 'Telephone', alt_telephone: 'Alternative number', email: 'Email',
@@ -637,7 +719,7 @@ const SETTINGS = {
     must_be_present: 'Customer must be present', instructions: 'Additional instructions', payment_method: 'Preferred payment method',
     decl_domestic: 'Declaration: domestic heating use', decl_delivery: 'Declaration: delivery info correct / tank capacity',
     decl_terms: 'Declaration: agrees to Terms and Conditions', decl_price: 'Declaration: agrees order details and price',
-    signature: 'Signature (typed name)'
+    signature: 'Signature'
   };
   const groups = [
     ['1. Customer details', ['full_name', 'telephone', 'alt_telephone', 'email', 'delivery_address', 'billing_address']],
@@ -679,7 +761,13 @@ const SETTINGS = {
     s.append(head);
     groups.forEach(([title, keys]) => {
       const dl = document.createElement('dl');
-      keys.forEach(k => { if (!data[k]) return; dl.append(Object.assign(document.createElement('dt'), { textContent: labelFor[k].replace('Declaration: ', '') }), Object.assign(document.createElement('dd'), { textContent: data[k] })); });
+      keys.forEach(k => {
+        if (!data[k]) return;
+        const dd = document.createElement('dd');
+        if (k === 'signature') dd.append(Object.assign(new Image(), { src: data[k], alt: 'Your signature', className: 'sig-img' }));
+        else dd.textContent = data[k];
+        dl.append(Object.assign(document.createElement('dt'), { textContent: labelFor[k].replace('Declaration: ', '') }), dd);
+      });
       if (dl.children.length) s.append(Object.assign(document.createElement('h3'), { textContent: title }), dl);
     });
   }
